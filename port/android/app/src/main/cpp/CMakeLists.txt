@@ -83,3 +83,7 @@ target_link_libraries(main
     GLESv2
     m
     dl)
+
+# --- vmouse: mouse virtual + captura de puntero ---
+target_sources(main PRIVATE ${CMAKE_CURRENT_LIST_DIR}/vmouse/vmouse.c)
+target_include_directories(main PRIVATE ${CMAKE_CURRENT_LIST_DIR}/vmouse)

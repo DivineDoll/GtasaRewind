@@ -1,0 +1,90 @@
+=== 1. Bucle de eventos SDL ===
+port/linux/platform/select_dialog_sdl2.cpp:408:        if (!SDL_WaitEvent(&event))
+port/linux/platform/window_sdl2.cpp:1038:    while (SDL_PollEvent(&sdl)) {
+
+=== 2. Toques / mouse actuales ===
+port/linux/platform/select_dialog_sdl2.cpp:420:        case SDL_MOUSEMOTION:
+port/linux/platform/select_dialog_sdl2.cpp:439:        case SDL_MOUSEBUTTONDOWN: {
+port/linux/platform/select_dialog_sdl2.cpp:464:        case SDL_MOUSEBUTTONUP:
+port/linux/platform/window_sdl2.cpp:1074:        case SDL_MOUSEMOTION: {
+port/linux/platform/window_sdl2.cpp:1121:    // motion already, and the game only reads it through SDL_GetRelativeMouseState, so leave the position alone.
+port/linux/platform/window_sdl2.cpp:1141:    if (SDL_SetRelativeMouseMode(relative ? SDL_TRUE : SDL_FALSE) != 0)
+port/linux/platform/window_sdl2.cpp:1142:        fprintf(stderr, "SDL_SetRelativeMouseMode: %s\n", SDL_GetError());
+port/linux/platform/window_sdl2.cpp:1144:    SDL_GetRelativeMouseState(NULL, NULL);
+port/linux/platform/window_sdl2.cpp:1151:    Uint32 buttons = SDL_GetRelativeMouseState(&state->dx, &state->dy);
+
+=== 3. Hints de SDL ===
+port/linux/platform/diagnostics.cpp:869:    const char *egl = SDL_GetHint(SDL_HINT_VIDEO_X11_FORCE_EGL);
+port/linux/platform/diagnostics.cpp:892:                SDL_SetHintWithPriority(SDL_HINT_VIDEO_X11_FORCE_EGL, paths[p].c_str(), SDL_HINT_OVERRIDE);
+port/linux/platform/diagnostics.cpp:901:        SDL_SetHintWithPriority(SDL_HINT_VIDEO_X11_FORCE_EGL, eglHint.empty() ? "0" : eglHint.c_str(),
+port/linux/platform/diagnostics.cpp:902:                                SDL_HINT_OVERRIDE);
+port/linux/platform/window_sdl2.cpp:491:    SDL_SetHint(SDL_HINT_ACCELEROMETER_AS_JOYSTICK, "0");
+port/linux/platform/window_sdl2.cpp:495:    SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
+port/linux/platform/window_sdl2.cpp:506:        SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+port/linux/platform/window_sdl2.cpp:788:        SDL_SetHintWithPriority(SDL_HINT_VIDEO_X11_FORCE_EGL, forceEgl, SDL_HINT_OVERRIDE);
+port/linux/platform/window_sdl2.cpp:828:    const char *forced = SDL_GetHint(SDL_HINT_VIDEO_X11_FORCE_EGL);
+port/linux/platform/window_sdl2.cpp:884:        SDL_SetHintWithPriority(SDL_HINT_VIDEO_X11_FORCE_EGL, egl ? "1" : "0", SDL_HINT_OVERRIDE);
+
+=== 4. Overlay del pad ===
+port/linux/platform/win32.cpp:656:// data files have Windows' line ends, and its parsers test for "\n" alone (Init_overlay.cpp's LoadEventIndices takes
+port/linux/platform/window_sdl2.cpp:181:// $GTASA_PORT_TEST_PAD set, only virtual pads are enumerated, so a test never opens a real device.
+port/linux/platform/window_sdl2.cpp:282:// ---- the touch overlay's controller (Android) ----
+port/linux/platform/window_sdl2.cpp:285:// joystick API makes one with a game controller's axes and buttons, and the Java overlay feeds it. GTA San Andreas PC
+port/linux/platform/window_sdl2.cpp:288:static SDL_Joystick *touchPad;
+port/linux/platform/window_sdl2.cpp:289:static bool touchPadStickLogged;
+port/linux/platform/window_sdl2.cpp:290:static bool touchPadButtonLogged;
+port/linux/platform/window_sdl2.cpp:293:extern "C" void PortVirtualPadAttach()
+port/linux/platform/window_sdl2.cpp:295:    if (touchPad)
+port/linux/platform/window_sdl2.cpp:310:    touchPad = SDL_JoystickOpen(device);
+port/linux/platform/window_sdl2.cpp:311:    if (!touchPad) {
+port/linux/platform/window_sdl2.cpp:315:    fprintf(stderr, "touch pad: %s attached (pad %d)\n", SDL_JoystickName(touchPad), device);
+port/linux/platform/window_sdl2.cpp:318:extern "C" void PortVirtualPadAxis(int axis, int value)
+port/linux/platform/window_sdl2.cpp:320:    if (touchPad && axis >= 0 && axis < SDL_CONTROLLER_AXIS_MAX) {
+port/linux/platform/window_sdl2.cpp:321:        if (!touchPadStickLogged && value != 0) {
+port/linux/platform/window_sdl2.cpp:322:            touchPadStickLogged = true;
+port/linux/platform/window_sdl2.cpp:325:        SDL_JoystickSetVirtualAxis(touchPad, axis, (Sint16)value);
+port/linux/platform/window_sdl2.cpp:329:extern "C" void PortVirtualPadButton(int button, int down)
+port/linux/platform/window_sdl2.cpp:331:    if (touchPad && button >= 0 && button < SDL_CONTROLLER_BUTTON_MAX) {
+port/linux/platform/window_sdl2.cpp:332:        if (!touchPadButtonLogged && down) {
+port/linux/platform/window_sdl2.cpp:333:            touchPadButtonLogged = true;
+port/linux/platform/window_sdl2.cpp:336:        SDL_JoystickSetVirtualButton(touchPad, button, down ? 1 : 0);
+port/linux/platform/window_sdl2.cpp:340:extern "C" void PortVirtualPadHat(int value)
+port/linux/platform/window_sdl2.cpp:342:    if (touchPad)
+port/linux/platform/window_sdl2.cpp:343:        SDL_JoystickSetVirtualHat(touchPad, 0, (Uint8)value);
+port/linux/platform/window_sdl2.cpp:466:        return "not a virtual pad ($GTASA_PORT_TEST_PAD)";
+port/linux/platform/window_sdl2.cpp:514:    // controller plugged in, and the overlay feeds this one through JNI (TouchControlsView).
+port/linux/platform/window_sdl2.cpp:515:    PortVirtualPadAttach();
+port/linux/platform/window_sdl2.cpp:536:    if (touchPad)
+port/linux/platform/window_sdl2.cpp:537:        SDL_JoystickClose(touchPad);
+
+=== 5. Estado de menú del juego ===
+
+
+=== 6. Sensibilidad en el launcher ===
+port/linux/include/gtasa_linux_compat.h:67:/* the CRT's underscore names, and the old names MSVC's CRT keeps without one. The case-insensitive compares go
+port/linux/platform/win32.cpp:3:// ResolvePath against the working directory, the game's folder, as Windows' case-insensitive file system would.
+port/android/app/src/main/java/mu/alma/gtasa/port/GameActivity.java:33:                    prefs.getInt(LauncherSettings.KEY_LOOK_SENSITIVITY, 100) / 100f);
+port/android/app/src/main/java/mu/alma/gtasa/port/GateActivity.java:289:        lookRow = addSlider(root, "Look sensitivity", 30, 250,
+port/android/app/src/main/java/mu/alma/gtasa/port/GateActivity.java:290:                prefs.getInt(LauncherSettings.KEY_LOOK_SENSITIVITY, 100));
+port/android/app/src/main/java/mu/alma/gtasa/port/GateActivity.java:562:                .putInt(LauncherSettings.KEY_LOOK_SENSITIVITY, lookRow.get())
+port/android/app/src/main/java/mu/alma/gtasa/port/LauncherSettings.java:15:    static final String KEY_LOOK_SENSITIVITY = "look_sensitivity";
+port/android/app/src/main/java/mu/alma/gtasa/port/TouchControlsView.java:130:    private final float lookSensitivity;
+port/android/app/src/main/java/mu/alma/gtasa/port/TouchControlsView.java:161:    public TouchControlsView(Context context, float scale, float opacity, float lookSensitivity) {
+port/android/app/src/main/java/mu/alma/gtasa/port/TouchControlsView.java:165:        this.lookSensitivity = lookSensitivity;
+port/android/app/src/main/java/mu/alma/gtasa/port/TouchControlsView.java:698:        float rate = Math.min(1f, lookSensitivity * LOOK_RATE);
+
+=== 7. Ventana / fullscreen ===
+port/linux/platform/diagnostics.cpp:828:    SDL_Window *window = SDL_CreateWindow("gta_sa --diagnose", 0, 0, 64, 64, SDL_WINDOW_HIDDEN | SDL_WINDOW_OPENGL);
+port/linux/platform/diagnostics.cpp:907:                SDL_CreateWindow("gta_sa --diagnose", 0, 0, 64, 64, SDL_WINDOW_HIDDEN | SDL_WINDOW_VULKAN);
+port/linux/platform/select_dialog_sdl2.cpp:364:    SDL_Window *window = SDL_CreateWindow("Device Selection", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, WIDTH,
+port/linux/platform/window_sdl2.cpp:579:// game only offers exclusive modes; the window shows it on the desktop's full screen (SDL_WINDOW_FULLSCREEN_DESKTOP),
+port/linux/platform/window_sdl2.cpp:619:    Uint32 flags = SDL_WINDOW_HIDDEN | (fullScreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+port/linux/platform/window_sdl2.cpp:647:    SDL_Window *made = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED_DISPLAY(chosenDisplay),
+port/linux/platform/window_sdl2.cpp:801:        why = std::string("SDL_CreateWindow: ") + SDL_GetError();
+port/linux/platform/window_sdl2.cpp:904:            lastError = std::string(window ? "SDL_Metal_CreateView: " : "SDL_CreateWindow: ") + SDL_GetError();
+port/linux/platform/window_sdl2.cpp:916:            lastError = std::string("SDL_CreateWindow: ") + SDL_GetError();
+port/linux/platform/window_sdl2.cpp:930:            fprintf(stderr, "SDL_CreateWindow: %s\n", lastError.c_str());
+port/linux/platform/window_sdl2.cpp:988:    } else if (!windowFullScreen && SDL_SetWindowFullscreen(window, SDL_WINDOW_FULLSCREEN_DESKTOP) != 0)
+port/android/app/src/main/java/org/libsdl/app/SDLActivity.java:778:                                        View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY |
+port/android/app/src/main/java/org/libsdl/app/SDLActivity.java:1626:                        View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY |
+

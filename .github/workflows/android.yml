@@ -1,4 +1,4 @@
-name: Android port
+name: Gsan
 
 on:
   workflow_dispatch:
